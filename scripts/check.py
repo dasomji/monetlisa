@@ -20,7 +20,8 @@ def selected(mode):
         data = subprocess.run(["git", "diff", "--name-only", "--diff-filter=ACMR", "-z", "HEAD"], cwd=ROOT, stderr=subprocess.DEVNULL, stdout=subprocess.PIPE).stdout
         if not data:
             data = subprocess.check_output(["git", "ls-files", "-z"], cwd=ROOT)
-    return [p for p in data.decode().split("\0") if p and (ROOT / p).is_file()]
+    data += subprocess.check_output(["git", "ls-files", "--others", "--exclude-standard", "-z"], cwd=ROOT)
+    return sorted({p for p in data.decode().split("\0") if p and (ROOT / p).is_file()})
 
 def main():
     mode = sys.argv[1]
