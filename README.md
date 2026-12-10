@@ -6,6 +6,8 @@ Terminal image generation powered by OpenAI subscription auth.
 
 ## Auth
 
+Implementation: `cmd/monetlisa/main.go#loadCodexLikeAuth`.
+
 Use your OpenAI/Codex subscription login:
 
 ```sh
@@ -26,6 +28,8 @@ It also falls back to an existing Codex CLI login at:
 
 ## Usage
 
+Implementation: `cmd/monetlisa/main.go#run`.
+
 ```sh
 monetlisa "A tiny oil painting of a corgi astronaut on the moon"
 monetlisa -o cover.webp "Editorial cover art: a calm robot gardener"
@@ -38,6 +42,8 @@ monetlisa status
 The command prints the saved image path. Relative output paths resolve from the directory where you call `monetlisa`, not from `~/.monetlisa`.
 
 ## Image input and edits
+
+Implementation: `cmd/monetlisa/main.go#loadInputImages`.
 
 Pass one or more reference images with `--image` / `-i`. Local files are encoded as `input_image` data URLs; HTTP(S) image URLs and `data:image/...` URLs are passed through. Supported local file types are PNG, JPEG, WEBP, and GIF.
 
@@ -52,6 +58,8 @@ Use `--action edit` to force image editing/reference behavior. The default `--ac
 
 ## Output paths
 
+Implementation: `cmd/monetlisa/main.go#effectiveOutputPath`.
+
 If `-o` / `--output` is omitted, `monetlisa` uses your configured `default-output-path` when set:
 
 ```sh
@@ -65,6 +73,8 @@ monetlisa-YYYYMMDD-HHMMSS.webp
 ```
 
 ## Defaults and config
+
+Implementation: `cmd/monetlisa/main.go#initialConfig`.
 
 Defaults:
 
@@ -94,11 +104,11 @@ Supported config keys include: `model`, `codex-home`, `skills-dir`, `prompt`, `d
 
 ## Supported combinations
 
-A parallel sweep of all exposed combinations found that `background=auto` and `background=opaque` work across the supported sizes, qualities, and formats. `background=transparent` is rejected by the current subscription image model (`Transparent background is not supported for this model`), so the CLI now rejects it before making the request.
-
-In that sweep, `webp` produced substantially smaller files than `png` while retaining good quality, so the default output format is `webp`.
+The CLI rejects transparent backgrounds locally (`cmd/monetlisa/main.go#validateImageSettings`). The historical provider sweep and WebP rationale, including the limits of that evidence, are preserved in [ADR 0001](docs/adr/0001-subscription-cli.md#derivation-and-output-format).
 
 ## Flags
+
+Implementation: `cmd/monetlisa/main.go#printUsage`.
 
 ```text
 -model             model name, default gpt-5.5
@@ -137,12 +147,7 @@ CODEX_HOME
 
 ## Build
 
-```sh
-mise x go@1.26.10 -- go test ./...
-mise x go@1.26.10 -- go build -o monetlisa ./cmd/monetlisa
-```
-
-If Go is installed normally:
+Use Go compatible with `go.mod`; development and verification are documented in [the development guide](docs/agents/development.md).
 
 ```sh
 go test ./...
